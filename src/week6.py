@@ -252,6 +252,36 @@ def summarize_groups(df, measures, groupbys):
     return tables
 
 
+def display_summaries(analysis):
+    """Display tables returned by summarize_groups in Jupyter or a terminal.
+
+    Usage: display_summaries(county_analysis).
+    Counts use whole numbers; other numeric columns use two decimal places.
+    """
+    try:
+        from IPython import get_ipython
+        from IPython.display import display
+        shell = get_ipython()
+        in_notebook = shell is not None and hasattr(shell, "kernel")
+    except ImportError:
+        in_notebook = False
+
+    count_columns = {"records", "valid_count", "missing_count"}
+    for measure, table in analysis.items():
+        print(f"{measure} distribution")
+        formats = {
+            column: "{:,.0f}" if column in count_columns else "{:,.2f}"
+            for column in table.select_dtypes(include="number").columns
+        }
+        if in_notebook:
+            display(table.style.format(formats, na_rep="—"))
+        else:
+            print(table.to_string(
+                formatters={column: fmt.format for column, fmt in formats.items()},
+                na_rep="—",
+            ))
+
+
 def plot_monthly_summary(df, measures, groupbys=None):
     """Display monthly plots and controls; return no summary tables."""
 
@@ -532,9 +562,9 @@ def main(input_dir=INPUT_DIR, output_dir=OUTPUT_DIR, show_plots=False,
         review.head(sample_rows).to_csv(output_dir / f"{label.lower()}_district_review_sample.csv", index=False)
 
         summaries[label] = summarize_groups(featured, EXAMPLE_MEASURES, "CountyOrParish")
+        print(f"\n{label}: summaries by CountyOrParish")
+        display_summaries(summaries[label])
         for measure, table in summaries[label].items():
-            print(f"\n{label}: {measure} by CountyOrParish")
-            show_table(table)
             table.to_csv(output_dir / f"{label.lower()}_county_{measure}_summary.csv")
         if show_plots:
             plot_monthly_summary(featured, EXAMPLE_MEASURES, "CountyOrParish")
