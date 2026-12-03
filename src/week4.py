@@ -42,6 +42,8 @@ fin_metadata = [
     "ListingContractDate",
     "PurchaseContractDate",
     "CloseDate",
+    "ListAgentFirstName",
+    "ListAgentLastName",
     "ListOfficeName",
     "BuyerOfficeName",
     "MLSAreaMajor",
